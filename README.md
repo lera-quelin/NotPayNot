@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VosDroits — L'IA qui se bat pour vous
 
-## Getting Started
+Plateforme d'aide aux consommateurs inspirée du modèle DoNotPay : un assistant IA conversationnel
+et des outils qui transforment votre litige en courrier prêt à envoyer.
 
-First, run the development server:
+> **Projet de démonstration.** VosDroits n'est pas un cabinet d'avocats et ne fournit pas de
+> consultation juridique. Marque, textes et design sont originaux.
+
+## Fonctionnalités
+
+- **Landing page** : hero, bénéfices, catalogue d'outils, FAQ, tarifs.
+- **Comptes utilisateurs** : inscription/connexion avec sessions signées (cookie httpOnly, scrypt).
+- **Assistant IA conversationnel** : réponses en streaming, adaptées au droit français de la consommation.
+- **6 outils de génération de courriers** : réclamation, annulation d'abonnement, contestation d'amende,
+  litige bailleur/locataire, facture impayée, droits RGPD.
+- **Historique de documents** : chaque courrier généré est sauvegardé et réutilisable.
+
+## Démarrage
 
 ```bash
+npm install
+cp .env.example .env   # puis renseignez vos valeurs
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrez http://localhost:3000, créez un compte, puis utilisez l'assistant ou un outil.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+L'assistant et les outils utilisent une **API LLM compatible OpenAI** (`POST {LLM_BASE_URL}/chat/completions`
+avec `Authorization: Bearer`). Variables d'environnement (voir `.env.example`) :
 
-## Learn More
+| Variable       | Rôle                                                        |
+| -------------- | ----------------------------------------------------------- |
+| `LLM_BASE_URL` | Base de l'API, ex. `https://api.mistral.ai/v1` ou autre fournisseur |
+| `LLM_API_KEY`  | Clé API du fournisseur                                      |
+| `LLM_MODEL`    | Nom du modèle, ex. `mistral-small-latest`                   |
+| `AUTH_SECRET`  | Secret de signature des sessions (obligatoire en production) |
 
-To learn more about Next.js, take a look at the following resources:
+Sans configuration LLM, l'application fonctionne (auth, dashboard, historique) et affiche un
+message invitant à compléter le `.env`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stockage
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+V1 : stockage fichier JSON dans `.data/` (`users.json`, `letters.json`). Prévoir une base de
+données (PostgreSQL + Prisma) avant toute mise en production.
 
-## Deploy on Vercel
+## Limites connues
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Pas de paiement réel (les tarifs sont présentés mais rien n'est encaissé).
+- Pas de vérification d'email ni de récupération de mot de passe.
+- Le stockage JSON n'est pas adapté à plusieurs instances de serveur.
